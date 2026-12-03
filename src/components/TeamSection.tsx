@@ -21,13 +21,7 @@ const fallback: Member[] = [
     name: "Lorenzo",
     role: "Full-Stack Developer",
     description:
-      "Appassionato di sviluppo software e bot Discord. Si occupa di architettura, backend e integrazioni.",
-  },
-  {
-    id: "2",
-    name: "Team",
-    role: "Developer",
-    description: "Membro del team Gaming Relax.",
+      "Architettura, backend e bot Discord. Segue i progetti dal brief al deploy in produzione.",
   },
 ];
 
@@ -65,9 +59,11 @@ export function TeamSection() {
           viewport={{ once: true }}
           className="mb-16 text-center"
         >
-          <h2 className="text-3xl font-bold text-white sm:text-4xl text-glow">Il Team</h2>
+          <h2 className="font-serif text-3xl font-medium tracking-tight text-white sm:text-4xl">
+            Chi c&apos;è dietro
+          </h2>
           <p className="mx-auto mt-4 max-w-2xl text-zinc-400">
-            Le persone dietro Gaming Relax.
+            Persone reali, non avatar generici. Il resto del team si aggiunge dalla dashboard.
           </p>
         </motion.div>
 
@@ -79,12 +75,16 @@ export function TeamSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.08 }}
-              className="card-shine box-glow-hover flex gap-5 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6"
+              className="card-shine box-glow-hover flex gap-5 card-lift rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6"
             >
-              <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-950">
+              <div className="h-20 w-20 shrink-0 overflow-hidden card-lift rounded-2xl border border-zinc-700 bg-zinc-950">
                 {member.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={member.image} alt={member.name} className="h-full w-full object-cover" />
+                  <img
+                    src={member.image}
+                    alt={member.name}
+                    className="h-full w-full object-cover"
+                  />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-2xl font-bold text-violet-400">
                     {member.name.charAt(0)}

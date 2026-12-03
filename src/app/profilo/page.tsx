@@ -271,10 +271,10 @@ export default function ProfiloPage() {
         </button>
       </form>
 
-      <div className="mt-12 border-t border-zinc-800 pt-10">
-        <h2 className="text-lg font-semibold text-white">Le tue gift card</h2>
+      <div id="gift" className="mt-12 scroll-mt-24 border-t border-zinc-800 pt-10">
+        <h2 className="text-lg font-semibold text-white">Gift card e voucher</h2>
         <p className="mt-1 text-sm text-zinc-500">
-          Credito assegnato alla tua email. Saldo e storico prima / dopo ogni uso.
+          Codici e credito assegnati alla tua email. Saldo e storico prima / dopo ogni uso.
         </p>
         {giftCards.length === 0 ? (
           <p className="mt-4 text-sm text-zinc-600">Nessuna gift card su questo account.</p>

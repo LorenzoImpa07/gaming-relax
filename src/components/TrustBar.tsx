@@ -2,45 +2,53 @@
 
 export function TrustBar() {
   return (
-    <section className="relative border-b border-white/5 bg-gradient-to-b from-[#0c0820] to-[#100a24] px-4 py-16 sm:px-6">
+    <section className="border-b border-white/[0.06] bg-[#0a0814] px-4 py-14 sm:px-6">
       <div className="mx-auto max-w-6xl">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-3">
           {[
-            { n: "50+", l: "Progetti consegnati" },
-            { n: "24/7", l: "Assistente automatico" },
-            { n: "<24h", l: "Risposta preventivo" },
-            { n: "100%", l: "Deploy in produzione" },
+            {
+              n: "Store + Custom",
+              l: "Abbonamenti mensili oppure acquisto permanente — scegli il modello giusto.",
+            },
+            {
+              n: "Risposta rapida",
+              l: "Preventivi e messaggi: di solito entro un giorno lavorativo.",
+            },
+            {
+              n: "In produzione",
+              l: "Consegniamo su ambienti reali, non solo demo locali.",
+            },
           ].map((x) => (
             <div
-              key={x.l}
-              className="rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-6 text-center"
+              key={x.n}
+              className="rounded-2xl border border-white/[0.07] bg-white/[0.02] px-5 py-5"
             >
-              <p className="font-serif text-3xl font-light text-white sm:text-4xl">{x.n}</p>
-              <p className="mt-2 text-xs uppercase tracking-[0.18em] text-zinc-500">{x.l}</p>
+              <p className="font-serif text-xl font-medium text-white sm:text-2xl">{x.n}</p>
+              <p className="mt-2 text-sm leading-relaxed text-zinc-400">{x.l}</p>
             </div>
           ))}
         </div>
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
+        <div className="mt-6 grid gap-3 md:grid-cols-3">
           {[
             {
-              q: "Processo chiaro e consegna in produzione, non solo demo.",
-              a: "Cliente web app",
+              q: "Ci hanno spiegato scope e prezzo senza giri. Poi il sito è andato online come promesso.",
+              a: "Progetto web",
             },
             {
-              q: "Bot stabile e staff autonomo grazie al pannello.",
-              a: "Community Discord",
+              q: "Il bot ticket ha tolto caos dalla community: lo staff gestisce tutto dal pannello.",
+              a: "Server Discord",
             },
             {
-              q: "Preventivo senza giri di parole: scope, tempi, prezzo.",
-              a: "Progetto custom",
+              q: "Preventivo leggibile, tempi rispettati. Niente “poi vediamo in corso d’opera”.",
+              a: "Lavoro custom",
             },
           ].map((r) => (
             <blockquote
               key={r.a}
-              className="rounded-2xl border border-violet-500/20 bg-violet-500/5 px-5 py-4"
+              className="rounded-2xl border border-violet-500/15 bg-violet-500/[0.04] px-5 py-4"
             >
               <p className="text-sm leading-relaxed text-zinc-300">&ldquo;{r.q}&rdquo;</p>
-              <footer className="mt-3 text-[11px] font-medium text-violet-300/80">{r.a}</footer>
+              <footer className="mt-3 text-[11px] font-medium text-amber-200/70">{r.a}</footer>
             </blockquote>
           ))}
         </div>

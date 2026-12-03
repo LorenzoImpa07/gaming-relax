@@ -93,13 +93,24 @@ export function Navbar() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
+          {!loading && user && isAdmin && (
+            <Link
+              href="/admin"
+              className="hidden h-9 items-center gap-1.5 rounded-full border border-violet-400/30 bg-violet-500/15 px-3 text-xs font-medium text-violet-200 transition hover:border-violet-300/50 hover:bg-violet-500/25 sm:inline-flex"
+              title="Dashboard"
+            >
+              <LayoutDashboard className="h-3.5 w-3.5" />
+              <span className="hidden md:inline">Dashboard</span>
+            </Link>
+          )}
+
           {!loading &&
             (user ? (
               <div className="relative" ref={menuRef}>
                 <button
                   type="button"
                   onClick={() => setMenuOpen((v) => !v)}
-                  className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-zinc-900/80 ring-offset-2 ring-offset-[#07041a] transition hover:border-violet-400/50 hover:ring-2 hover:ring-violet-500/30"
+                  className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-zinc-900/80 transition hover:border-violet-400/50"
                   title="Menu profilo"
                 >
                   {user.photoURL ? (
@@ -148,12 +159,15 @@ export function Navbar() {
                 )}
               </div>
             ) : (
-              <Link
-                href="/login"
-                className="hidden h-9 items-center justify-center rounded-full border border-white/10 bg-white/5 px-4 text-sm font-medium text-zinc-200 transition hover:border-violet-400/40 hover:bg-violet-500/10 hover:text-white sm:inline-flex"
-              >
-                Accedi
-              </Link>
+              <>
+                <Link
+                  href="/login"
+                  className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-zinc-900/80 transition hover:border-violet-400/50"
+                  title="Accedi"
+                >
+                  <Image src="/logo.png" alt="Accedi" width={36} height={36} className="object-cover" />
+                </Link>
+              </>
             ))}
 
           <Link
@@ -208,6 +222,15 @@ export function Navbar() {
               className="rounded-xl px-4 py-3 text-sm text-zinc-300 hover:bg-white/5"
             >
               Accedi
+            </Link>
+          )}
+          {user && isAdmin && (
+            <Link
+              href="/admin"
+              onClick={() => setOpen(false)}
+              className="rounded-xl px-4 py-3 text-sm text-violet-300 hover:bg-white/5"
+            >
+              Dashboard
             </Link>
           )}
         </nav>

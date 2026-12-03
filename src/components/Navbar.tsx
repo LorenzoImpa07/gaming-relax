@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Menu, X, ShoppingCart, LayoutDashboard, User, LogOut } from "lucide-react";
+import { Menu, X, ShoppingCart, LayoutDashboard, User, LogOut, Gift, Ticket } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
@@ -93,31 +93,21 @@ export function Navbar() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
-          {!loading && user && isAdmin && (
-            <Link
-              href="/admin"
-              className="hidden h-9 items-center gap-1.5 rounded-full border border-violet-400/30 bg-violet-500/15 px-3 text-xs font-medium text-violet-200 transition hover:border-violet-300/50 hover:bg-violet-500/25 sm:inline-flex"
-              title="Dashboard"
-            >
-              <LayoutDashboard className="h-3.5 w-3.5" />
-              <span className="hidden md:inline">Dashboard</span>
-            </Link>
-          )}
-
           {!loading &&
             (user ? (
               <div className="relative" ref={menuRef}>
                 <button
                   type="button"
                   onClick={() => setMenuOpen((v) => !v)}
-                  className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-zinc-900/80 transition hover:border-violet-400/50"
-                  title="Menu profilo"
+                  className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-zinc-900/80 transition hover:border-violet-400/50 hover:ring-2 hover:ring-violet-500/25"
+                  title="Il tuo account"
+                  aria-label="Menu account"
                 >
                   {user.photoURL ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={user.photoURL} alt="" className="h-full w-full object-cover" />
                   ) : (
-                    <Image src="/logo.png" alt="" width={36} height={36} className="object-cover" />
+                    <Image src="/logo.png" alt="Account" width={36} height={36} className="object-cover" />
                   )}
                 </button>
 
@@ -135,18 +125,35 @@ export function Navbar() {
                       className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-zinc-300 transition hover:bg-white/5 hover:text-white"
                     >
                       <User className="h-4 w-4" />
-                      Il mio profilo
+                      Il mio account
+                    </Link>
+                    <Link
+                      href="/profilo#gift"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-zinc-300 transition hover:bg-white/5 hover:text-white"
+                    >
+                      <Gift className="h-4 w-4" />
+                      Gift card
+                    </Link>
+                    <Link
+                      href="/profilo#gift"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-zinc-300 transition hover:bg-white/5 hover:text-white"
+                    >
+                      <Ticket className="h-4 w-4" />
+                      Voucher
                     </Link>
                     {isAdmin && (
                       <Link
                         href="/admin"
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-zinc-300 transition hover:bg-white/5 hover:text-white"
+                        className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-violet-300 transition hover:bg-violet-500/10 hover:text-violet-100"
                       >
                         <LayoutDashboard className="h-4 w-4" />
                         Dashboard
                       </Link>
                     )}
+                    <div className="my-1 border-t border-white/5" />
                     <button
                       type="button"
                       onClick={handleLogout}
@@ -159,15 +166,13 @@ export function Navbar() {
                 )}
               </div>
             ) : (
-              <>
-                <Link
-                  href="/login"
-                  className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-zinc-900/80 transition hover:border-violet-400/50"
-                  title="Accedi"
-                >
-                  <Image src="/logo.png" alt="Accedi" width={36} height={36} className="object-cover" />
-                </Link>
-              </>
+              <Link
+                href="/login"
+                className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-zinc-900/80 transition hover:border-violet-400/50"
+                title="Accedi"
+              >
+                <Image src="/logo.png" alt="Accedi" width={36} height={36} className="object-cover" />
+              </Link>
             ))}
 
           <Link
@@ -215,7 +220,7 @@ export function Navbar() {
               {link.label}
             </Link>
           ))}
-          {!user && (
+          {!user ? (
             <Link
               href="/login"
               onClick={() => setOpen(false)}
@@ -223,15 +228,39 @@ export function Navbar() {
             >
               Accedi
             </Link>
-          )}
-          {user && isAdmin && (
-            <Link
-              href="/admin"
-              onClick={() => setOpen(false)}
-              className="rounded-xl px-4 py-3 text-sm text-violet-300 hover:bg-white/5"
-            >
-              Dashboard
-            </Link>
+          ) : (
+            <>
+              <Link
+                href="/profilo"
+                onClick={() => setOpen(false)}
+                className="rounded-xl px-4 py-3 text-sm text-zinc-300 hover:bg-white/5"
+              >
+                Il mio account
+              </Link>
+              <Link
+                href="/profilo#gift"
+                onClick={() => setOpen(false)}
+                className="rounded-xl px-4 py-3 text-sm text-zinc-300 hover:bg-white/5"
+              >
+                Gift card e voucher
+              </Link>
+              {isAdmin && (
+                <Link
+                  href="/admin"
+                  onClick={() => setOpen(false)}
+                  className="rounded-xl px-4 py-3 text-sm text-violet-300 hover:bg-white/5"
+                >
+                  Dashboard
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="rounded-xl px-4 py-3 text-left text-sm text-zinc-300 hover:bg-white/5"
+              >
+                Esci
+              </button>
+            </>
           )}
         </nav>
       </div>

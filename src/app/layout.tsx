@@ -9,6 +9,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { SiteBanner } from "@/components/SiteBanner";
 import { SupportChat } from "@/components/SupportChat";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
+import { ChristmasBanner, ChristmasSnow } from "@/components/ChristmasTheme";
 
 const instrument = Instrument_Serif({
   weight: "400",
@@ -47,11 +48,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="it" className={`dark ${instrument.variable}`}>
-      <body className="min-h-screen bg-[#0a0a0f] text-zinc-100 antialiased">
+      <body className="xmas-theme min-h-screen bg-[#0a0a0f] text-zinc-100 antialiased">
         <AuthProvider>
           <CartProvider>
+            <ChristmasSnow />
             <ScrollProgress />
             <Navbar />
+            <ChristmasBanner />
             <SiteBanner />
             <main className="pt-20">{children}</main>
             <Footer />

@@ -10,7 +10,6 @@ import { SiteBanner } from "@/components/SiteBanner";
 import { SupportChat } from "@/components/SupportChat";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import { ChristmasBanner, ChristmasSnow } from "@/components/ChristmasTheme";
-import { SiteMusic } from "@/components/SiteMusic";
 
 const instrument = Instrument_Serif({
   weight: "400",
@@ -61,7 +60,6 @@ export default function RootLayout({
             <Footer />
             <CookieConsent />
             <SupportChat />
-            <SiteMusic />
           </CartProvider>
         </AuthProvider>
       </body>

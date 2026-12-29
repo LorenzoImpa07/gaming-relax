@@ -27,6 +27,7 @@ import {
   BadgeCheck,
   Radio,
   Bot,
+  Palette,
   ExternalLink,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
@@ -58,6 +59,7 @@ const navGroups = [
     title: "Contenuti",
     items: [
       { href: "/admin/banner", label: "Banner home", icon: Radio },
+      { href: "/admin/tema", label: "Tema stagionale", icon: Palette },
       { href: "/admin/supporto", label: "Assistente chat", icon: Bot },
       { href: "/admin/team", label: "Team", icon: Users },
       { href: "/admin/partner", label: "Partner", icon: Handshake },

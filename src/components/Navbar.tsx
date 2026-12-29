@@ -59,19 +59,20 @@ export function Navbar() {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 border-b border-white/[0.06] bg-[#07041a]/80 backdrop-blur-2xl">
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-transparent" />
+    <header className="fixed top-0 left-0 right-0 z-50 border-b border-red-500/15 bg-[#07041a]/85 backdrop-blur-2xl">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-emerald-400/35 to-transparent" />
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="group flex shrink-0 items-center gap-2.5">
           <Image
             src="/logo.png"
             alt="Gaming Relax"
-            width={36}
-            height={36}
-            className="rounded-xl ring-1 ring-white/10 transition group-hover:ring-violet-400/40"
+            width={40}
+            height={40}
+            className="h-10 w-10 rounded-xl object-cover ring-1 ring-emerald-400/35 transition group-hover:ring-rose-400/50"
           />
           <span className="hidden font-semibold tracking-tight text-white sm:inline">
             Gaming Relax
+            <span className="ml-1.5 text-[10px] font-normal text-emerald-300/90">🎄</span>
           </span>
         </Link>
 
@@ -99,7 +100,7 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => setMenuOpen((v) => !v)}
-                  className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-zinc-900/80 transition hover:border-violet-400/50 hover:ring-2 hover:ring-violet-500/25"
+                  className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-emerald-400/25 bg-zinc-900/80 transition hover:border-rose-400/40 hover:ring-2 hover:ring-rose-500/20"
                   title="Il tuo account"
                   aria-label="Menu account"
                 >
@@ -168,7 +169,7 @@ export function Navbar() {
             ) : (
               <Link
                 href="/login"
-                className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-zinc-900/80 transition hover:border-violet-400/50"
+                className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-emerald-400/25 bg-zinc-900/80 transition hover:border-rose-400/40"
                 title="Accedi"
               >
                 <Image src="/logo.png" alt="Accedi" width={36} height={36} className="object-cover" />
@@ -177,12 +178,12 @@ export function Navbar() {
 
           <Link
             href="/carrello"
-            className="relative flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-zinc-300 transition hover:border-violet-400/40 hover:bg-violet-500/10 hover:text-white"
+            className="relative flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-zinc-300 transition hover:border-emerald-400/40 hover:bg-emerald-500/10 hover:text-white"
             aria-label="Carrello"
           >
             <ShoppingCart className="h-4 w-4" />
             {count > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 px-1 text-[10px] font-bold text-white shadow-lg shadow-violet-500/40">
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-gradient-to-r from-rose-500 to-emerald-500 px-1 text-[10px] font-bold text-white shadow-lg shadow-rose-500/30">
                 {count}
               </span>
             )}

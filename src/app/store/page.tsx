@@ -29,7 +29,7 @@ function normalize(raw: Record<string, unknown>, id: string): Service {
     popular: !!raw.popular,
     available: raw.available === undefined ? true : !!raw.available,
     discountPercent: Number(raw.discountPercent) || 0,
-    permanent: false,
+    permanent: !!raw.permanent,
   };
 }
 
@@ -45,12 +45,17 @@ export default function StorePage() {
     const unsub = onSnapshot(
       collection(db, "site_services"),
       (snap) => {
-        if (snap.empty) return;
-        const fromDb = snap.docs.map((d) =>
-          normalize(d.data() as Record<string, unknown>, d.id)
-        );
-        setList(fromDb);
-        const prices = fromDb.map((s) => s.price);
+        // Unisce catalogo statico + override Firestore (stesso id → vince il DB)
+        const byId = new Map<string, Service>();
+        for (const s of staticServices) {
+          byId.set(s.id, { ...s });
+        }
+        snap.docs.forEach((d) => {
+          byId.set(d.id, normalize(d.data() as Record<string, unknown>, d.id));
+        });
+        const merged = Array.from(byId.values());
+        setList(merged);
+        const prices = merged.map((s) => s.price);
         if (prices.length) setMaxPrice(Math.max(...prices, 100));
       },
       () => {}
@@ -166,7 +171,7 @@ export default function StorePage() {
                 ) : (
                   <span className="price-tag">€{service.price}</span>
                 )}
-                <span className="ml-1 text-sm text-zinc-500">/ mese</span>
+                <span className="ml-1 text-sm text-zinc-500">{service.permanent ? " permanente" : "/ mese"}</span>
               </div>
               <ul className="mb-6 flex-1 space-y-2">
                 {service.features.slice(0, 5).map((f) => (

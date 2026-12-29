@@ -154,14 +154,6 @@ export default function AdminTemaPage() {
           )}
         </div>
       </form>
-
-      <div className="rounded-xl border border-violet-500/20 bg-violet-500/5 p-4 text-xs leading-relaxed text-zinc-400">
-        <p className="font-medium text-violet-200">Suggerimento</p>
-        <p className="mt-1">
-          A fine stagione torna su <strong className="text-zinc-300">Normale</strong> per ripristinare
-          solo il brand viola senza banner ne effetti. Non serve toccare codice o fare deploy.
-        </p>
-      </div>
     </div>
   );
 }

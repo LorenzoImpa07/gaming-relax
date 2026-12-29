@@ -40,16 +40,25 @@ const socials = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-zinc-800/80 bg-[#07070c]">
+    <footer className="border-t border-red-500/10 bg-[#07070c]">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <Link href="/" className="mb-4 inline-flex items-center gap-2">
-              <Image src="/logo.png" alt="Gaming Relax" width={36} height={36} className="rounded-lg" />
-              <span className="font-semibold text-white">Gaming Relax</span>
+              <Image
+                src="/logo.png"
+                alt="Gaming Relax"
+                width={36}
+                height={36}
+                className="rounded-lg ring-1 ring-emerald-400/30"
+              />
+              <span className="font-semibold text-white">
+                Gaming Relax <span className="text-emerald-300">🎄</span>
+              </span>
             </Link>
             <p className="mt-3 text-sm leading-relaxed text-zinc-500">
-              Sviluppo software, bot Discord e automazioni. Dal prototipo al prodotto finito.
+              Sviluppo software, bot Discord e automazioni. Buone feste e buon coding dalla
+              community!
             </p>
             <div className="mt-5 flex gap-3">
               {socials.map((s) => (
@@ -58,7 +67,7 @@ export function Footer() {
                   href={s.href}
                   target={s.href.startsWith("http") ? "_blank" : undefined}
                   rel="noopener noreferrer"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-700 text-zinc-400 transition hover:border-violet-500 hover:text-violet-300"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-700 text-zinc-400 transition hover:border-emerald-500 hover:text-emerald-300"
                   aria-label={s.name}
                 >
                   {s.icon}
@@ -112,7 +121,7 @@ export function Footer() {
         </div>
 
         <div className="mt-8 border-t border-zinc-800 pt-6 text-center text-xs text-zinc-600">
-          © {new Date().getFullYear()} Gaming Relax. Tutti i diritti riservati.
+          © {new Date().getFullYear()} Gaming Relax. Tutti i diritti riservati. · edizione Natale 🎄
         </div>
       </div>
     </footer>

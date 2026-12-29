@@ -46,7 +46,7 @@ function normalize(raw: Record<string, unknown>, id: string): CustomProduct {
     popular: !!raw.popular,
     available: raw.available === undefined ? true : !!raw.available,
     discountPercent: Number(raw.discountPercent) || 0,
-    permanent: true,
+    permanent: raw.permanent === undefined ? true : !!raw.permanent,
     plans,
   };
 }
@@ -68,8 +68,15 @@ export default function CustomPage() {
     const unsub = onSnapshot(
       collection(db, "site_custom"),
       (snap) => {
-        if (snap.empty) return;
-        setList(snap.docs.map((d) => normalize(d.data() as Record<string, unknown>, d.id)));
+        // Unisce catalogo statico + override Firestore (stesso id → vince il DB)
+        const byId = new Map<string, CustomProduct>();
+        for (const s of customProducts) {
+          byId.set(s.id, { ...s, permanent: s.permanent !== false });
+        }
+        snap.docs.forEach((d) => {
+          byId.set(d.id, normalize(d.data() as Record<string, unknown>, d.id));
+        });
+        setList(Array.from(byId.values()));
       },
       () => {}
     );

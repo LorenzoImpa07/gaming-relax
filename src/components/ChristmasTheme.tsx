@@ -2,17 +2,18 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-/** Fiocchi di neve leggeri + fascia natalizia (Natale 2026). */
+/** Fiocchi di neve + fascia natalizia (Natale 2026). */
 export function ChristmasSnow() {
   const flakes = useMemo(
     () =>
-      Array.from({ length: 36 }, (_, i) => ({
+      Array.from({ length: 42 }, (_, i) => ({
         id: i,
         left: `${(i * 17 + 7) % 100}%`,
-        delay: `${(i % 12) * 0.45}s`,
-        duration: `${10 + (i % 8)}s`,
-        size: 4 + (i % 5),
-        opacity: 0.35 + (i % 5) * 0.1,
+        delay: `${(i % 14) * 0.4}s`,
+        duration: `${9 + (i % 9)}s`,
+        size: 10 + (i % 8) * 2,
+        opacity: 0.25 + (i % 6) * 0.1,
+        char: i % 5 === 0 ? "❄" : i % 3 === 0 ? "❅" : "•",
       })),
     []
   );
@@ -25,17 +26,18 @@ export function ChristmasSnow() {
       {flakes.map((f) => (
         <span
           key={f.id}
-          className="xmas-flake absolute top-[-12px] rounded-full bg-white"
+          className="xmas-flake absolute top-[-20px] select-none text-white"
           style={{
             left: f.left,
-            width: f.size,
-            height: f.size,
+            fontSize: f.size,
             opacity: f.opacity,
             animationDelay: f.delay,
             animationDuration: f.duration,
-            boxShadow: "0 0 6px rgba(255,255,255,0.6)",
+            textShadow: "0 0 8px rgba(255,255,255,0.5)",
           }}
-        />
+        >
+          {f.char}
+        </span>
       ))}
     </div>
   );

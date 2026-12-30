@@ -12,6 +12,7 @@ import {
   Timestamp,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { cancelReasonLabel } from "@/lib/cancelReasons";
 import { Trash2 } from "lucide-react";
 
 type Order = {
@@ -27,6 +28,10 @@ type Order = {
   };
   items?: { name: string; quantity: number; price: number }[];
   createdAt?: Timestamp;
+  cancelReason?: string;
+  cancelNote?: string;
+  cancelledAt?: string;
+  cancelledByEmail?: string;
 };
 
 const STATUS_OPTIONS = [
@@ -114,7 +119,7 @@ export default function AdminOrdiniPage() {
   const removeOrder = async (id: string) => {
     if (
       !confirm(
-        "Eliminare definitivamente questo ordine? L'azione non si può annullare."
+        "Eliminare definitivamente questo ordine? L'azione non si puo annullare."
       )
     ) {
       return;
@@ -183,6 +188,24 @@ export default function AdminOrdiniPage() {
                 </li>
               ))}
             </ul>
+
+            {(order.status === "cancelled" || order.cancelReason) && (
+              <div className="mb-4 rounded-xl border border-red-500/25 bg-red-500/10 px-3 py-2 text-xs text-red-100/90">
+                <p className="font-medium text-red-200">Disdetta cliente</p>
+                <p className="mt-0.5">
+                  Motivo: {cancelReasonLabel(order.cancelReason)}
+                  {order.cancelNote ? ` — ${order.cancelNote}` : ""}
+                </p>
+                {(order.cancelledAt || order.cancelledByEmail) && (
+                  <p className="mt-0.5 text-red-200/60">
+                    {order.cancelledAt
+                      ? new Date(order.cancelledAt).toLocaleString("it-IT")
+                      : ""}
+                    {order.cancelledByEmail ? ` · ${order.cancelledByEmail}` : ""}
+                  </p>
+                )}
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center gap-2">
               <span className="mr-1 text-xs text-zinc-500">

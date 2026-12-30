@@ -6,16 +6,19 @@ import {
   doc,
   getDoc,
   setDoc,
+  updateDoc,
   serverTimestamp,
   collection,
   query,
   where,
   getDocs,
+  Timestamp,
 } from "firebase/firestore";
 import { updateProfile } from "firebase/auth";
 import { db, auth } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import { uploadImage } from "@/lib/upload";
+import { CANCEL_REASONS, cancelReasonLabel, type CancelReasonId } from "@/lib/cancelReasons";
 
 type ProfileForm = {
   nickname: string;
@@ -40,6 +43,20 @@ type GiftCardRow = {
   }[];
 };
 
+type UserOrder = {
+  id: string;
+  total: number;
+  status?: string;
+  paymentMethod?: string;
+  items?: { name: string; quantity: number; price: number; planName?: string | null }[];
+  createdAt?: Timestamp;
+  cancelReason?: string;
+  cancelNote?: string;
+  cancelledAt?: string;
+  userId?: string;
+  customer?: { email?: string };
+};
+
 export default function ProfiloPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
@@ -58,6 +75,12 @@ export default function ProfiloPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [giftCards, setGiftCards] = useState<GiftCardRow[]>([]);
+  const [orders, setOrders] = useState<UserOrder[]>([]);
+  const [cancelOrderId, setCancelOrderId] = useState<string | null>(null);
+  const [cancelReason, setCancelReason] = useState<CancelReasonId | "">("");
+  const [cancelNote, setCancelNote] = useState("");
+  const [cancelBusy, setCancelBusy] = useState(false);
+  const [cancelMsg, setCancelMsg] = useState("");
 
   useEffect(() => {
     if (loading) return;
@@ -100,11 +123,80 @@ export default function ProfiloPage() {
         } catch (ge) {
           console.error("gift cards", ge);
         }
+
+        try {
+          const email = (user.email || "").toLowerCase();
+          let list: UserOrder[] = [];
+          try {
+            const oq = query(collection(db, "orders"), where("customer.email", "==", email));
+            const osnap = await getDocs(oq);
+            list = osnap.docs.map((d) => ({ id: d.id, ...d.data() } as UserOrder));
+          } catch {
+            const osnap = await getDocs(collection(db, "orders"));
+            list = osnap.docs
+              .map((d) => ({ id: d.id, ...d.data() } as UserOrder))
+              .filter(
+                (o) =>
+                  o.userId === user.uid ||
+                  (o.customer?.email || "").toLowerCase() === email
+              );
+          }
+          list.sort((a, b) => {
+            const ta = a.createdAt?.toMillis?.() || 0;
+            const tb = b.createdAt?.toMillis?.() || 0;
+            return tb - ta;
+          });
+          setOrders(list);
+        } catch (oe) {
+          console.error("orders", oe);
+        }
       } catch (e) {
         console.error(e);
       }
     })();
   }, [user, loading, router]);
+
+  const submitCancel = async () => {
+    if (!cancelOrderId || !cancelReason || !user) return;
+    if (cancelReason === "altro" && !cancelNote.trim()) {
+      setCancelMsg("Con motivo Altro descrivi brevemente il perche.");
+      return;
+    }
+    setCancelBusy(true);
+    setCancelMsg("");
+    try {
+      await updateDoc(doc(db, "orders", cancelOrderId), {
+        status: "cancelled",
+        cancelReason,
+        cancelNote: cancelNote.trim() || null,
+        cancelledAt: new Date().toISOString(),
+        cancelledBy: user.uid,
+        cancelledByEmail: user.email || null,
+      });
+      setOrders((prev) =>
+        prev.map((o) =>
+          o.id === cancelOrderId
+            ? {
+                ...o,
+                status: "cancelled",
+                cancelReason,
+                cancelNote: cancelNote.trim(),
+                cancelledAt: new Date().toISOString(),
+              }
+            : o
+        )
+      );
+      setCancelOrderId(null);
+      setCancelReason("");
+      setCancelNote("");
+      setCancelMsg("Disdetta registrata. Lo staff ricevera il motivo.");
+    } catch (e) {
+      console.error(e);
+      setCancelMsg("Impossibile completare la disdetta. Riprova o contattaci.");
+    } finally {
+      setCancelBusy(false);
+    }
+  };
 
   const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -226,7 +318,7 @@ export default function ProfiloPage() {
             onChange={(e) => setForm({ ...form, birthDate: e.target.value })}
             className={field}
           />
-          <p className="mt-1 text-xs text-zinc-600">Età minima richiesta: 14 anni.</p>
+          <p className="mt-1 text-xs text-zinc-600">Eta minima richiesta: 14 anni.</p>
         </div>
         <div>
           <label className="text-xs uppercase tracking-wider text-zinc-500">Foto profilo</label>
@@ -270,6 +362,122 @@ export default function ProfiloPage() {
           {saving ? "Salvataggio..." : "Salva profilo"}
         </button>
       </form>
+
+      <div id="ordini" className="mt-12 scroll-mt-24 border-t border-zinc-800 pt-10">
+        <h2 className="text-lg font-semibold text-white">I tuoi ordini e abbonamenti</h2>
+        <p className="mt-1 text-sm text-zinc-500">
+          Puoi richiedere la disdetta di un ordine/abbonamento attivo scegliendo un motivo. Lo staff
+          vede il motivo in Dashboard → Ordini.
+        </p>
+        {cancelMsg && <p className="mt-3 text-sm text-emerald-400">{cancelMsg}</p>}
+        {orders.length === 0 ? (
+          <p className="mt-4 text-sm text-zinc-600">Nessun ordine collegato a questo account.</p>
+        ) : (
+          <div className="mt-4 space-y-3">
+            {orders.map((o) => {
+              const cancelled = (o.status || "") === "cancelled";
+              return (
+                <div
+                  key={o.id}
+                  className="rounded-2xl border border-white/10 bg-zinc-900/50 p-4"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-medium text-white">
+                        {(o.items || []).map((i) => i.name).join(", ") || "Ordine"}
+                      </p>
+                      <p className="mt-0.5 text-xs text-zinc-500">
+                        €{(o.total || 0).toFixed(2)}
+                        {o.paymentMethod ? ` · ${o.paymentMethod}` : ""}
+                        {" · "}
+                        <span className={cancelled ? "text-red-300" : "text-zinc-400"}>
+                          {cancelled ? "Disdetto / annullato" : o.status || "pending"}
+                        </span>
+                      </p>
+                      {cancelled && o.cancelReason && (
+                        <p className="mt-1 text-xs text-zinc-500">
+                          Motivo: {cancelReasonLabel(o.cancelReason)}
+                          {o.cancelNote ? ` — ${o.cancelNote}` : ""}
+                        </p>
+                      )}
+                    </div>
+                    {!cancelled && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCancelOrderId(o.id);
+                          setCancelReason("");
+                          setCancelNote("");
+                          setCancelMsg("");
+                        }}
+                        className="rounded-full border border-red-500/40 px-3 py-1.5 text-xs font-medium text-red-300 hover:bg-red-500/10"
+                      >
+                        Disdici
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {cancelOrderId && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+            <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0c0c14] p-5 shadow-2xl">
+              <h3 className="text-lg font-semibold text-white">Disdetta con motivo</h3>
+              <p className="mt-1 text-sm text-zinc-400">
+                Il rinnovo verra interrotto lato gestione. Eventuali rimborsi restano a valutazione
+                dello staff secondo i Termini.
+              </p>
+              <label className="mt-4 block text-xs text-zinc-500">Motivo</label>
+              <select
+                value={cancelReason}
+                onChange={(e) => setCancelReason(e.target.value as CancelReasonId)}
+                className="mt-1 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white"
+              >
+                <option value="">Seleziona…</option>
+                {CANCEL_REASONS.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.label}
+                  </option>
+                ))}
+              </select>
+              <label className="mt-3 block text-xs text-zinc-500">
+                Dettaglio (obbligatorio se Altro)
+              </label>
+              <textarea
+                value={cancelNote}
+                onChange={(e) => setCancelNote(e.target.value)}
+                rows={3}
+                placeholder="Facoltativo, tranne per Altro"
+                className="mt-1 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white"
+              />
+              {cancelMsg && !cancelMsg.startsWith("Disdetta") && (
+                <p className="mt-2 text-sm text-red-400">{cancelMsg}</p>
+              )}
+              <div className="mt-4 flex gap-2">
+                <button
+                  type="button"
+                  disabled={cancelBusy || !cancelReason}
+                  onClick={submitCancel}
+                  className="flex-1 rounded-full bg-red-600 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+                >
+                  {cancelBusy ? "Invio…" : "Conferma disdetta"}
+                </button>
+                <button
+                  type="button"
+                  disabled={cancelBusy}
+                  onClick={() => setCancelOrderId(null)}
+                  className="rounded-full border border-white/15 px-4 py-2.5 text-sm text-zinc-300"
+                >
+                  Annulla
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
 
       <div id="gift" className="mt-12 scroll-mt-24 border-t border-zinc-800 pt-10">
         <h2 className="text-lg font-semibold text-white">Gift card e voucher</h2>

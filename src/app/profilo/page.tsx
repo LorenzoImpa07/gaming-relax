@@ -366,8 +366,7 @@ export default function ProfiloPage() {
       <div id="ordini" className="mt-12 scroll-mt-24 border-t border-zinc-800 pt-10">
         <h2 className="text-lg font-semibold text-white">I tuoi ordini e abbonamenti</h2>
         <p className="mt-1 text-sm text-zinc-500">
-          Puoi richiedere la disdetta di un ordine/abbonamento attivo scegliendo un motivo. Lo staff
-          vede il motivo in Dashboard → Ordini.
+          Puoi richiedere la disdetta di un ordine o abbonamento attivo scegliendo un motivo.
         </p>
         {cancelMsg && <p className="mt-3 text-sm text-emerald-400">{cancelMsg}</p>}
         {orders.length === 0 ? (
